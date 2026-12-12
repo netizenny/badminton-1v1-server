@@ -1,0 +1,15 @@
+{
+  "name": "badminton-1v1-server",
+  "version": "1.0.0",
+  "description": "Matchmaking queue, friend parties, and WebSocket relay server for Badminton 1v1 V2",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
