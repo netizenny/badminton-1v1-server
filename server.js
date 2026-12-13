@@ -382,7 +382,7 @@ const server = http.createServer((req, res) => {
   res.end('Not found');
 });
 
-const wss = new WebSocketServer({ server });
+const wss = new WebSocketServer({ server, maxPayload: 4096 });
 
 wss.on('connection', (ws) => {
   const num = nextPlayerNum++;
@@ -395,7 +395,10 @@ wss.on('connection', (ws) => {
     alive: true,
     status: 'idle',
     partyCode: null,
-    matchId: null
+    matchId: null,
+    rateWindowAt: Date.now(),
+    jsonCount: 0,
+    binCount: 0
   };
   players.set(player.id, player);
 
@@ -405,7 +408,19 @@ wss.on('connection', (ws) => {
 
   ws.on('message', (data, isBinary) => {
     player.alive = true;
+    const now = Date.now();
+    if (now - player.rateWindowAt >= 1000) {
+      player.rateWindowAt = now;
+      player.jsonCount = 0;
+      player.binCount = 0;
+    }
     if (isBinary) {
+      player.binCount++;
+      if (player.binCount > 200) {
+        try { ws.close(1008, 'Rate limit exceeded'); } catch (_) {}
+        return;
+      }
+      if (player.binCount > 90) return;
       if (!player.matchId) return;
       const match = matches.get(player.matchId);
       if (!match) return;
@@ -415,6 +430,12 @@ wss.on('connection', (ws) => {
       }
       return;
     }
+    player.jsonCount++;
+    if (player.jsonCount > 40) {
+      try { ws.close(1008, 'Rate limit exceeded'); } catch (_) {}
+      return;
+    }
+    if (player.jsonCount > 25) return;
     handleJson(player, data.toString('utf8'));
   });
 
