@@ -4,7 +4,7 @@ const http = require('http');
 const { WebSocketServer, WebSocket } = require('ws');
 
 const PORT = parseInt(process.env.PORT, 10) || 8080;
-const NET_VERSION = 4;
+const NET_VERSION = 5;
 const PARTY_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 let nextPlayerNum = 1;
